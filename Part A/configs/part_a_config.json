@@ -1,0 +1,39 @@
+{
+  "dataset_name": "LFW DeepFunneled",
+  "archive_filename": "archive.zip",
+  "expected_archive_root": "lfw-deepfunneled/lfw-deepfunneled/",
+  "random_seed": 42,
+  "identity_split": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "stratification_bins": {
+    "2": "exactly 2 images",
+    "3-4": "3 to 4 images",
+    "5-9": "5 to 9 images",
+    "10+": "10 or more images"
+  },
+  "triplet_eligibility": "At least two distinct image files per identity",
+  "preprocessing_baseline": {
+    "colour_mode": "RGB",
+    "resize": [
+      128,
+      128
+    ],
+    "tensor_layout": "CHW",
+    "dtype": "float32",
+    "pixel_range": [
+      0.0,
+      1.0
+    ],
+    "normalization": "scale uint8 pixels by 1/255; no channel mean/std normalization",
+    "augmentation": "none in Part A baseline; training augmentation, if later selected, must be training-only",
+    "interpolation": "bilinear"
+  },
+  "notes": [
+    "Split percentages are implementation decisions, not instructor-prescribed values.",
+    "Singleton identities are retained in inventory but excluded from triplet splits because they cannot provide a distinct positive image.",
+    "Validation identities are separate from training identities; test identities are held out from all model development."
+  ]
+}

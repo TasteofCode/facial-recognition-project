@@ -1,0 +1,41 @@
+# Dataset & archives (never push dataset)
+data/raw/
+*.zip
+*.tar.gz
+
+# Python & virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Local IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local instruction & planning docs (kept locally, not pushed)
+00_MASTER_PROJECT_CONTROL.md
+01_PART_A_DATA_AND_TRIPLETS.md
+02_PART_B_MODEL_LOSS_TRAINING.md
+03_PART_C_INDEPENDENT_TESTING.md
+04_PART_D_FASTAPI_BACKEND.md
+05_PART_E_FRONTEND_DESIGN.md
+06_PART_F_INTEGRATION_DEMO.md
+07_PART_G_GITHUB_SUBMISSION.md
+08_PART_H_VIVA_PREPARATION.md
+09_CROSS_VERIFICATION_SHEET.md
+10_FRONTEND_STRICT_IMPLEMENTATION_RULES.md
+11_PROJECT_DECISION_LOG_TEMPLATE.md
+PROJECT_KNOWLEDGE_BASE.md
+PROJECT_TODO_LIST.md
+
+# Local personal webcam/demo captures
+*.mp4
+*.avi
+*.mov
