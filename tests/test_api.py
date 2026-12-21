@@ -189,3 +189,59 @@ def test_frontend_served_and_stack_compliant(isolated_app_root):
         assert r_css.status_code == 200
         r_js = client.get("/js/app.js")
         assert r_js.status_code == 200
+
+
+def test_rotated_face_detection_and_crop(isolated_app_root):
+    tmp_root, real_root = isolated_app_root
+    face_bytes = _find_sample_face_image(real_root)
+    arr = np.frombuffer(face_bytes, dtype=np.uint8)
+    upright = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    rotated_90 = cv2.rotate(upright, cv2.ROTATE_90_CLOCKWISE)
+    _, rot_buf = cv2.imencode(".jpg", rotated_90)
+
+    app = create_app(project_root=tmp_root)
+    with TestClient(app) as client:
+        r_rot = client.post(
+            "/api/recognize/image",
+            files={"file": ("rotated_90.jpg", rot_buf.tobytes(), "image/jpeg")},
+        )
+        assert r_rot.status_code == 200
+        assert r_rot.json()["face_count"] >= 1
+
+
+def test_blur_brightness_gate_and_ema_smoothing():
+    from src.api.inference import is_crop_usable, smooth_faces_ema
+    from src.api.schemas import BoundingBox, FaceResult
+
+    # Uniform dark crop -> rejected
+    dark = np.full((80, 80, 3), 10, dtype=np.uint8)
+    ok_dark, _ = is_crop_usable(dark)
+    assert ok_dark is False
+
+    # Uniform flat/blurry crop -> rejected
+    flat = np.full((80, 80, 3), 128, dtype=np.uint8)
+    ok_flat, _ = is_crop_usable(flat)
+    assert ok_flat is False
+
+    # Sharp textured crop -> accepted
+    sharp = np.full((80, 80, 3), 120, dtype=np.uint8)
+    sharp[::4, ::4] = 220
+    ok_sharp, _ = is_crop_usable(sharp)
+    assert ok_sharp is True
+
+    # EMA smoothing: 0.6*new + 0.4*prev when IoU > 0.4
+    prev = [
+        FaceResult(
+            box=BoundingBox(x=100, y=100, width=100, height=100),
+            identity="Alice", distance=0.2, matched=True, match_status="matched",
+        )
+    ]
+    curr = [
+        FaceResult(
+            box=BoundingBox(x=110, y=110, width=100, height=100),
+            identity="Alice", distance=0.2, matched=True, match_status="matched",
+        )
+    ]
+    smoothed = smooth_faces_ema(curr, prev, alpha=0.6, iou_threshold=0.4)
+    assert smoothed[0].box.x == 106
+    assert smoothed[0].box.y == 106

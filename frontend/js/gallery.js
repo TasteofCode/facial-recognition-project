@@ -103,7 +103,10 @@
 
       app.api.enrol(formData)
         .done(function (res) {
-          app.setStatus("ready", res.message || "Enrollment complete.");
+          const msg = (res.total_samples && res.total_samples < 3)
+            ? (res.message + " Add 3–5 varied samples for best stability.")
+            : (res.message || "Enrollment complete.");
+          app.setStatus("ready", msg);
           $("#enrol-name-input").val("");
           $filesInput.val("");
           $("#enrol-files-name").text("No files selected");

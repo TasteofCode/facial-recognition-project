@@ -14,10 +14,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 import numpy as np
+import torch
 
 from src.api.inference import (
-    crop_face_rgb,
-    detect_faces_bgr,
+    detect_faces_with_upright_crops,
+    is_crop_usable,
     load_face_detector,
     recognize_frame_bgr,
 )
@@ -81,6 +82,11 @@ def create_app(project_root: Path | None = None) -> FastAPI:
                 )
 
             detector = load_face_detector()
+
+            # Startup warmup pass to eliminate cold-start latency on first request
+            w_in, h_in = recognizer.image_size
+            recognizer.embed_tensor(torch.zeros(1, 3, h_in, w_in))
+            logger.info("Warmup inference complete.")
 
             app.state.project_root = root
             app.state.runtime_cfg = runtime_cfg
@@ -241,6 +247,7 @@ def create_app(project_root: Path | None = None) -> FastAPI:
                         recognizer=app.state.recognizer,
                         gallery=app.state.gallery,
                         detector_cfg=app.state.runtime_cfg.get("detector", {}),
+                        prev_faces=last_faces,
                     )
                     latencies.append(lat_ms)
                     last_faces = faces
@@ -325,12 +332,14 @@ def create_app(project_root: Path | None = None) -> FastAPI:
                     threshold=app.state.threshold,
                 )
 
+        prev_faces = cache["faces"] if cache is not None else None
         faces, latency_ms = recognize_frame_bgr(
             frame_bgr=frame_bgr,
             detector=app.state.detector,
             recognizer=app.state.recognizer,
             gallery=app.state.gallery,
             detector_cfg=app.state.runtime_cfg.get("detector", {}),
+            prev_faces=prev_faces,
         )
         if faces:
             app.state.webcam_cache[session_id] = {"frame_index": frame_index, "faces": faces}
@@ -374,16 +383,20 @@ def create_app(project_root: Path | None = None) -> FastAPI:
             _validate_upload_size(data, max_mb)
             frame_bgr = _decode_image_bytes(data)
 
-            boxes = detect_faces_bgr(
+            detections = detect_faces_with_upright_crops(
                 frame_bgr,
                 detector=app.state.detector,
                 scale_factor=float(detector_cfg.get("scale_factor", 1.1)),
                 min_neighbors=int(detector_cfg.get("min_neighbors", 5)),
                 min_size=tuple(detector_cfg.get("min_size", [40, 40])),
             )
-            if not boxes:
+            if not detections:
                 continue
-            rgb_crop = crop_face_rgb(frame_bgr, boxes[0])
+            _, rgb_crop = detections[0]
+            usable, reason = is_crop_usable(rgb_crop)
+            if not usable:
+                logger.info("Skipped low-quality enrolment sample: %s", reason)
+                continue
             tensor = app.state.recognizer.preprocess_rgb_array(rgb_crop)
             emb = app.state.recognizer.embed_tensor(tensor).squeeze(0)
             embeddings.append(emb)

@@ -1,11 +1,20 @@
 {
-  "archive": "archive.zip",
   "images": 13233,
   "identities": 5749,
   "dimensions": {
     "250x250": 13233
   },
   "unreadable_images": 0,
+  "bad_files": [],
+  "single_image_identities": 4069,
+  "triplet_eligible_identities": 1680,
+  "identity_count_bands": {
+    "1": 4069,
+    "2": 779,
+    "3-4": 478,
+    "5-9": 265,
+    "10+": 158
+  },
   "identity_count_distribution": {
     "1": 4069,
     "2": 779,
@@ -61,44 +70,5 @@
     "236": 1,
     "530": 1
   },
-  "single_image_identities": 4069,
-  "triplet_eligible_identities": 1680,
-  "split_identity_counts": {
-    "train": 1177,
-    "validation": 253,
-    "test": 250
-  },
-  "split_image_counts": {
-    "train": 5791,
-    "validation": 1841,
-    "test": 1532
-  },
-  "stratified_bin_split_counts": {
-    "2": {
-      "total": 779,
-      "train": 545,
-      "validation": 117,
-      "test": 117
-    },
-    "3-4": {
-      "total": 478,
-      "train": 335,
-      "validation": 72,
-      "test": 71
-    },
-    "5-9": {
-      "total": 265,
-      "train": 186,
-      "validation": 40,
-      "test": 39
-    },
-    "10+": {
-      "total": 158,
-      "train": 111,
-      "validation": 24,
-      "test": 23
-    }
-  },
-  "random_seed": 42,
-  "bad_files": []
+  "random_seed": 42
 }

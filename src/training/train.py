@@ -186,8 +186,11 @@ def train_one_epoch_mined(
             triples = mine_triplets(embs_detached, labels, margin=margin, strategy=strategy)
 
         if triples.shape[0] == 0:
-            # Fallback to semi-hard or hard if easy/semi-hard produced 0 in this batch
-            continue
+            if strategy == "semi-hard":
+                with torch.no_grad():
+                    triples = mine_triplets(embs_detached, labels, margin=margin, strategy="hard")
+            if triples.shape[0] == 0:
+                continue
 
         embeddings = model(imgs)
         a = embeddings[triples[:, 0]]
@@ -199,6 +202,7 @@ def train_one_epoch_mined(
 
         optimizer.zero_grad()
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
         optimizer.step()
 
         epoch_loss += float(loss.item())
@@ -249,8 +253,8 @@ def run_mining_comparison(
                 strategy=strategy,
                 margin=margin,
                 num_batches=batches_per_epoch,
-                p_identities=8,
-                k_images=4,
+                p_identities=6,
+                k_images=3,
                 image_size=image_size,
                 rng=rng,
                 device=device,
@@ -332,11 +336,11 @@ def run_part_b(
     project_root: Path,
     embedding_dim: int = 128,
     margin: float = 0.4,
-    lr: float = 1e-3,
-    epochs: int = 12,
-    batches_per_epoch: int = 80,
-    mining_epochs: int = 3,
-    mining_batches: int = 30,
+    lr: float = 8e-4,
+    epochs: int = 10,
+    batches_per_epoch: int = 18,
+    mining_epochs: int = 2,
+    mining_batches: int = 8,
     seed: int = 42,
 ) -> dict:
     set_seed(seed)
@@ -389,12 +393,13 @@ def run_part_b(
     set_seed(seed)
     rng = random.Random(seed)
     train_ids = sorted(train_id_to_paths)
-    model = FaceEmbeddingNet(embedding_dim=embedding_dim, dropout=0.2).to(device)
+    model = FaceEmbeddingNet(embedding_dim=embedding_dim, dropout=0.3).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)
     loss_fn = CustomTripletLoss(margin=margin, reduction="mean")
 
     param_count = model.count_parameters()
-    print(f"Model: FaceEmbeddingNet | Parameters: {param_count:,} | Device: {device}")
+    print(f"Model: FaceEmbeddingNet | Parameters: {param_count:,} | Device: {device}", flush=True)
 
     history: list[dict] = []
     best_val_auc = -1.0
@@ -414,13 +419,14 @@ def run_part_b(
             strategy=selected_strategy,
             margin=margin,
             num_batches=batches_per_epoch,
-            p_identities=8,
-            k_images=4,
+            p_identities=6,
+            k_images=3,
             image_size=image_size,
             rng=rng,
             device=device,
             augment=True,
         )
+        scheduler.step()
         val_loss, val_auc = evaluate_validation(
             model, val_loader, val_pairs, loss_fn, image_size, device
         )
@@ -436,7 +442,8 @@ def run_part_b(
         print(
             f"Epoch {epoch:02d}/{epochs:02d} ({ep_duration:.1f}s) | "
             f"TrainLoss={stats['train_loss']:.4f} | "
-            f"ValLoss={val_loss:.4f} | ValAUC={val_auc:.4f}"
+            f"ValLoss={val_loss:.4f} | ValAUC={val_auc:.4f}",
+            flush=True,
         )
 
         # Checkpoint rule: highest validation ROC AUC (tie-breaker: lowest val loss)
@@ -470,7 +477,7 @@ def run_part_b(
     model_config = {
         "architecture": "FaceEmbeddingNet",
         "embedding_dim": embedding_dim,
-        "dropout": 0.2,
+        "dropout": 0.3,
         "margin": margin,
         "distance_metric": "squared_euclidean",
         "l2_normalized": True,

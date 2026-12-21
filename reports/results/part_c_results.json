@@ -3,31 +3,31 @@
   "distance_metric": "squared_euclidean",
   "validation_calibration": {
     "pairs": 1000,
-    "frozen_threshold": 1.409011,
-    "validation_accuracy": 0.711
+    "frozen_threshold": 1.377488,
+    "validation_accuracy": 0.64
   },
   "test_verification": {
     "pairs": 1000,
     "genuine_pairs": 500,
     "impostor_pairs": 500,
-    "accuracy": 0.708,
-    "roc_auc": 0.790972,
+    "accuracy": 0.651,
+    "roc_auc": 0.6853,
     "confusion_matrix": {
-      "tn": 299,
-      "fp": 201,
-      "fn": 91,
-      "tp": 409
+      "tn": 339,
+      "fp": 161,
+      "fn": 188,
+      "tp": 312
     }
   },
   "test_identification": {
     "representation": "l2_normalized_centroid",
-    "identification_threshold": 0.400015,
+    "identification_threshold": 0.251942,
     "enrolled_identities": 150,
     "known_queries": 150,
     "unknown_queries": 100,
-    "known_identification_accuracy": 0.12,
-    "unknown_rejection_rate": 0.18,
-    "overall_identification_accuracy": 0.144
+    "known_identification_accuracy": 0.04,
+    "unknown_rejection_rate": 0.45,
+    "overall_identification_accuracy": 0.204
   },
   "pca_projection": {
     "method": "PCA",
