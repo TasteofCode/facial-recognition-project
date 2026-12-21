@@ -7,9 +7,9 @@ def read_ids(path):
     return {x.strip() for x in Path(path).read_text(encoding="utf-8").splitlines() if x.strip()}
 
 
-def main():
+def test_manifests_disjoint_and_complete():
     root = Path(__file__).resolve().parents[1]
-    manifest_dir = root / "manifests"
+    manifest_dir = root / "data" / "manifests"
     train = read_ids(manifest_dir / "train_identities.txt")
     val = read_ids(manifest_dir / "validation_identities.txt")
     test = read_ids(manifest_dir / "test_identities.txt")
@@ -31,4 +31,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    test_manifests_disjoint_and_complete()

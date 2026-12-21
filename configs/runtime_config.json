@@ -1,0 +1,14 @@
+{
+  "inference_interval": 3,
+  "allowed_inference_intervals": [2, 3, 4],
+  "gallery_path": "artifacts/gallery.json",
+  "max_upload_mb": 50,
+  "detector": {
+    "type": "opencv_haar_frontalface_default",
+    "scale_factor": 1.1,
+    "min_neighbors": 5,
+    "min_size": [40, 40]
+  },
+  "allowed_image_extensions": [".jpg", ".jpeg", ".png", ".webp", ".bmp"],
+  "allowed_video_extensions": [".mp4", ".avi", ".mov", ".webm", ".mkv"]
+}

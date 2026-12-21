@@ -1,0 +1,40 @@
+{
+  "architecture": "FaceEmbeddingNet",
+  "embedding_dim": 128,
+  "dropout": 0.2,
+  "margin": 0.4,
+  "distance_metric": "squared_euclidean",
+  "l2_normalized": true,
+  "parameter_count": 798624,
+  "checkpoint_path": "artifacts/best_model.pt",
+  "checkpoint_selection_rule": "highest validation ROC AUC (tie-breaker: lowest validation triplet loss)",
+  "best_epoch": 9,
+  "best_val_auc": 0.779411,
+  "best_val_loss": 0.204633,
+  "mining_strategy": "semi-hard",
+  "optimizer": {
+    "name": "Adam",
+    "lr": 0.001,
+    "weight_decay": 0.0001
+  },
+  "training_augmentation": "random horizontal flip (p=0.5, training only)",
+  "preprocessing": {
+    "colour_mode": "RGB",
+    "resize": [
+      128,
+      128
+    ],
+    "tensor_layout": "CHW",
+    "dtype": "float32",
+    "pixel_range": [
+      0.0,
+      1.0
+    ],
+    "normalization": "scale uint8 pixels by 1/255; no channel mean/std normalization",
+    "augmentation": "none in Part A baseline; training augmentation, if later selected, must be training-only",
+    "interpolation": "bilinear"
+  },
+  "verification_threshold": 1.409011,
+  "threshold_provenance": "Verification threshold: max accuracy on 1000 balanced validation pairs (seed=42, val_acc=0.7110). Identification threshold: max balanced accuracy on validation open-set gallery (val_bal_acc=0.5319).",
+  "identification_threshold": 0.400015
+}

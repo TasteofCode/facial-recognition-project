@@ -1,16 +1,27 @@
 """Smoke-test the custom Dataset against the extracted LFW directory."""
 from pathlib import Path
+import sys
 import argparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 import torch
 from torch.utils.data import DataLoader
 from src.data.triplet_dataset import LFWTripletDataset
 
 
 def main():
+    root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-root", required=True,
-                        help="Path containing one folder per identity")
-    parser.add_argument("--manifest", default="manifests/train_identities.txt")
+    parser.add_argument(
+        "--data-root",
+        default=str(root / "data" / "raw" / "lfw-deepfunneled" / "lfw-deepfunneled"),
+        help="Path containing one folder per identity",
+    )
+    parser.add_argument(
+        "--manifest",
+        default=str(root / "data" / "manifests" / "train_identities.txt"),
+    )
     args = parser.parse_args()
 
     dataset = LFWTripletDataset(
