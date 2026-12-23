@@ -268,34 +268,37 @@ def select_identification_threshold(
     recognizer: FaceRecognizer,
     val_id_to_paths: dict[str, list[Path]],
     seed: int = 42,
+    gallery_size: int = 12,
 ) -> tuple[float, float]:
-    """Calibrate open-set gallery rejection threshold on validation identities."""
+    """Calibrate open-set gallery rejection threshold on realistic 12-identity validation folds."""
     rng = random.Random(seed)
     val_ids = sorted(val_id_to_paths)
-    rng.shuffle(val_ids)
-    split_idx = max(2, int(len(val_ids) * 0.6))
-    enrolled_ids = val_ids[:split_idx]
-    unknown_ids = val_ids[split_idx:]
-
-    gallery = GalleryManager(threshold=float("inf"), distance_metric="squared_euclidean")
     known_dists: list[float] = []
-    for ident in enrolled_ids:
-        with Image.open(val_id_to_paths[ident][0]) as img:
-            gallery.enrol(ident, recognizer.embed_pil(img))
-
-    for ident in enrolled_ids:
-        with Image.open(val_id_to_paths[ident][1]) as img:
-            res = gallery.match(recognizer.embed_pil(img))
-            known_dists.append(float(res["distance"]))
-
     unknown_dists: list[float] = []
-    for ident in unknown_ids:
-        with Image.open(val_id_to_paths[ident][0]) as img:
-            res = gallery.match(recognizer.embed_pil(img))
-            unknown_dists.append(float(res["distance"]))
+
+    for fold in range(3):
+        shuffled = list(val_ids)
+        rng.shuffle(shuffled)
+        n_enrol = min(gallery_size, len(shuffled) // 2)
+        enrolled_ids = shuffled[:n_enrol]
+        unknown_ids = shuffled[n_enrol:n_enrol * 2]
+
+        gallery = GalleryManager(threshold=float("inf"), distance_metric="squared_euclidean")
+        for ident in enrolled_ids:
+            with Image.open(val_id_to_paths[ident][0]) as img:
+                gallery.enrol(ident, recognizer.embed_pil(img))
+
+        for ident in enrolled_ids:
+            with Image.open(val_id_to_paths[ident][1]) as img:
+                res = gallery.match(recognizer.embed_pil(img))
+                known_dists.append(float(res["distance"]))
+
+        for ident in unknown_ids:
+            with Image.open(val_id_to_paths[ident][0]) as img:
+                res = gallery.match(recognizer.embed_pil(img))
+                unknown_dists.append(float(res["distance"]))
 
     all_dists = np.asarray(known_dists + unknown_dists, dtype=np.float64)
-    all_labels = np.asarray([1] * len(known_dists) + [0] * len(unknown_dists), dtype=np.int64)
     candidates = np.quantile(all_dists, np.linspace(0.05, 0.95, 181))
     best_thr = float(candidates[0])
     best_bal_acc = -1.0

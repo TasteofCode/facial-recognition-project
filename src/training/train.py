@@ -1,6 +1,7 @@
 """Part B training, validation, and controlled mining comparison pipeline."""
 from __future__ import annotations
 
+import gc
 import json
 import random
 import time
@@ -130,7 +131,7 @@ def evaluate_validation(
     # Smaller distance = more likely same person -> score = -distance
     unique_paths = sorted({p for p1, p2, _ in val_pairs for p in (p1, p2)})
     path_to_emb: dict[Path, torch.Tensor] = {}
-    batch_size = 64
+    batch_size = 8
     for i in range(0, len(unique_paths), batch_size):
         chunk = unique_paths[i:i + batch_size]
         imgs = torch.stack([load_image_tensor(p, image_size) for p in chunk], dim=0).to(device)
@@ -200,7 +201,7 @@ def train_one_epoch_mined(
         per_triplet = CustomTripletLoss(margin=margin, reduction="none")(a, p, n)
         loss = per_triplet.mean()
 
-        optimizer.zero_grad()
+        optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
         optimizer.step()
@@ -253,13 +254,14 @@ def run_mining_comparison(
                 strategy=strategy,
                 margin=margin,
                 num_batches=batches_per_epoch,
-                p_identities=6,
+                p_identities=4,
                 k_images=3,
                 image_size=image_size,
                 rng=rng,
                 device=device,
                 augment=False,
             )
+            gc.collect()
             val_loss, val_auc = evaluate_validation(
                 model, val_loader, val_pairs, loss_fn, image_size, device
             )
@@ -277,6 +279,8 @@ def run_mining_comparison(
                 f"ValLoss={val_loss:.4f} | ValAUC={val_auc:.4f}"
             )
         results[strategy] = history
+        del model, optimizer
+        gc.collect()
     return results
 
 
@@ -336,14 +340,15 @@ def run_part_b(
     project_root: Path,
     embedding_dim: int = 128,
     margin: float = 0.4,
-    lr: float = 8e-4,
-    epochs: int = 10,
-    batches_per_epoch: int = 18,
-    mining_epochs: int = 2,
-    mining_batches: int = 8,
+    lr: float = 1e-3,
+    epochs: int = 12,
+    batches_per_epoch: int = 60,
+    mining_epochs: int = 3,
+    mining_batches: int = 20,
     seed: int = 42,
 ) -> dict:
     set_seed(seed)
+    torch.set_num_threads(2)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     data_cfg = load_data_config(project_root / "configs" / "data_config.json")
@@ -364,7 +369,7 @@ def run_part_b(
         seed=seed,
     )
     val_dataset.set_epoch(0)
-    val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False, num_workers=0)
+    val_loader = DataLoader(val_dataset, batch_size=4, shuffle=False, num_workers=0)
     val_pairs = build_validation_pairs(val_id_to_paths, num_genuine=300, num_impostor=300, seed=seed)
 
     print("=== Step 1: Controlled Mining Comparison (easy vs semi-hard vs hard) ===")
@@ -393,7 +398,7 @@ def run_part_b(
     set_seed(seed)
     rng = random.Random(seed)
     train_ids = sorted(train_id_to_paths)
-    model = FaceEmbeddingNet(embedding_dim=embedding_dim, dropout=0.3).to(device)
+    model = FaceEmbeddingNet(embedding_dim=embedding_dim, dropout=0.25).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-5)
     loss_fn = CustomTripletLoss(margin=margin, reduction="mean")
@@ -419,7 +424,7 @@ def run_part_b(
             strategy=selected_strategy,
             margin=margin,
             num_batches=batches_per_epoch,
-            p_identities=6,
+            p_identities=4,
             k_images=3,
             image_size=image_size,
             rng=rng,
@@ -477,7 +482,7 @@ def run_part_b(
     model_config = {
         "architecture": "FaceEmbeddingNet",
         "embedding_dim": embedding_dim,
-        "dropout": 0.3,
+        "dropout": 0.25,
         "margin": margin,
         "distance_metric": "squared_euclidean",
         "l2_normalized": True,

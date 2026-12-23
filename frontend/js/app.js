@@ -282,6 +282,9 @@ window.FaceApp = (function ($) {
     if (window.FaceWebcamMode && typeof window.FaceWebcamMode.stop === "function") {
       window.FaceWebcamMode.stop();
     }
+    if (window.FaceGalleryMode && typeof window.FaceGalleryMode.stopCamera === "function") {
+      window.FaceGalleryMode.stopCamera();
+    }
 
     const videoEl = document.getElementById("video-preview");
     if (videoEl && !videoEl.paused) {

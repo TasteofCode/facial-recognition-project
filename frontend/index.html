@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Facial Recognition</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261221c" />
-  <link rel="stylesheet" href="/css/app.css?v=20261221c" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261222b" />
+  <link rel="stylesheet" href="/css/app.css?v=20261222e" />
   <script src="https://code.jquery.com/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -53,15 +53,18 @@
     <!-- Left: Organic-Framed Media Stage + Horizontal Face Queue -->
     <section class="stage-section" aria-label="Media preview">
       <div class="stage" id="media-stage">
-        <!-- Organic hand-drawn SVG shape (background fill + border + clipPath, no outer rectangle) -->
+        <!-- Organic hand-drawn SVG shape with thick animated Google-colors border -->
         <svg class="stage-sketch-frame" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <clipPath id="stage-organic-clip" clipPathUnits="objectBoundingBox">
               <path d="M 0.038,0.032 C 0.095,0.021 0.165,0.043 0.235,0.029 C 0.305,0.016 0.380,0.039 0.455,0.027 C 0.535,0.016 0.615,0.045 0.690,0.030 C 0.765,0.018 0.845,0.041 0.920,0.029 C 0.958,0.023 0.978,0.043 0.980,0.104 C 0.983,0.205 0.972,0.330 0.981,0.455 C 0.989,0.580 0.974,0.714 0.982,0.839 C 0.986,0.920 0.972,0.964 0.932,0.968 C 0.855,0.975 0.775,0.950 0.695,0.970 C 0.615,0.988 0.535,0.955 0.455,0.971 C 0.375,0.986 0.295,0.954 0.215,0.968 C 0.145,0.980 0.082,0.955 0.042,0.964 C 0.016,0.970 0.012,0.921 0.015,0.854 C 0.021,0.723 0.011,0.589 0.018,0.455 C 0.025,0.321 0.012,0.196 0.018,0.093 C 0.021,0.046 0.026,0.036 0.038,0.032 Z" />
             </clipPath>
+            <path id="stage-organic-path" d="M 38,18 C 95,12 165,24 235,16 C 305,9 380,22 455,15 C 535,9 615,25 690,17 C 765,10 845,23 920,16 C 958,13 978,24 980,58 C 983,115 972,185 981,255 C 989,325 974,400 982,470 C 986,515 972,540 932,542 C 855,546 775,532 695,543 C 615,553 535,535 455,544 C 375,552 295,534 215,542 C 145,549 82,535 42,540 C 16,543 12,516 15,478 C 21,405 11,330 18,255 C 25,180 12,110 18,52 C 21,26 26,20 38,18 Z" />
           </defs>
-          <path d="M 38,18 C 95,12 165,24 235,16 C 305,9 380,22 455,15 C 535,9 615,25 690,17 C 765,10 845,23 920,16 C 958,13 978,24 980,58 C 983,115 972,185 981,255 C 989,325 974,400 982,470 C 986,515 972,540 932,542 C 855,546 775,532 695,543 C 615,553 535,535 455,544 C 375,552 295,534 215,542 C 145,549 82,535 42,540 C 16,543 12,516 15,478 C 21,405 11,330 18,255 C 25,180 12,110 18,52 C 21,26 26,20 38,18 Z"
-                fill="#07090d" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          <use href="#stage-organic-path" class="g-seg g-blue" pathLength="100" fill="none" />
+          <use href="#stage-organic-path" class="g-seg g-red" pathLength="100" fill="none" />
+          <use href="#stage-organic-path" class="g-seg g-yellow" pathLength="100" fill="none" />
+          <use href="#stage-organic-path" class="g-seg g-green" pathLength="100" fill="none" />
         </svg>
 
         <div class="stage-clip">
@@ -211,6 +214,10 @@
             <span class="file-name" id="enrol-files-name">No files selected</span>
             <button type="button" id="enrol-clear-files" class="file-clear-btn is-hidden" aria-label="Remove selected samples">&times;</button>
           </div>
+          <div class="btn-row">
+            <button type="button" id="enrol-cam-toggle" class="secondary-btn">Use Webcam</button>
+            <button type="button" id="enrol-cam-capture" class="secondary-btn" disabled>Capture (0)</button>
+          </div>
           <button type="submit" id="enrol-submit-btn" class="primary-btn">Enroll Identity</button>
         </form>
       </section>
@@ -228,10 +235,10 @@
     </aside>
   </main>
 
-  <script src="/js/app.js?v=20261221e"></script>
-  <script src="/js/image_mode.js?v=20261221e"></script>
-  <script src="/js/video_mode.js?v=20261221e"></script>
-  <script src="/js/webcam_mode.js?v=20261221e"></script>
-  <script src="/js/gallery.js?v=20261221e"></script>
+  <script src="/js/app.js?v=20261222b"></script>
+  <script src="/js/image_mode.js?v=20261222b"></script>
+  <script src="/js/video_mode.js?v=20261222b"></script>
+  <script src="/js/webcam_mode.js?v=20261222b"></script>
+  <script src="/js/gallery.js?v=20261222b"></script>
 </body>
 </html>

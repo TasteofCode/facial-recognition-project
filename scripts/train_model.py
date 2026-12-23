@@ -1,4 +1,7 @@
 """CLI entry point for Part B: mining comparison + Siamese triplet training."""
+import os
+os.environ.setdefault("TORCHDYNAMO_DISABLE", "1")
+
 from pathlib import Path
 import sys
 
