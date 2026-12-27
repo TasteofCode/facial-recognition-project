@@ -26,6 +26,10 @@ def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
 
 
 def load_data_config(config_path: Path) -> dict:
@@ -345,15 +349,17 @@ def run_part_b(
     batches_per_epoch: int = 60,
     mining_epochs: int = 3,
     mining_batches: int = 20,
-    seed: int = 42,
+    seed: int | None = None,
 ) -> dict:
+    data_cfg = load_data_config(project_root / "configs" / "data_config.json")
+    seed = int(seed if seed is not None else data_cfg.get("random_seed", 42))
     set_seed(seed)
     torch.set_num_threads(2)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    data_cfg = load_data_config(project_root / "configs" / "data_config.json")
     image_size = tuple(data_cfg["preprocessing_baseline"]["resize"])
-    data_root = project_root / "data" / "raw" / "lfw-deepfunneled" / "lfw-deepfunneled"
+    rel_root = data_cfg.get("expected_archive_root", "lfw-deepfunneled/lfw-deepfunneled/").strip("/")
+    data_root = project_root / "data" / "raw" / rel_root
     train_manifest = project_root / "data" / "manifests" / "train_identities.txt"
     val_manifest = project_root / "data" / "manifests" / "validation_identities.txt"
 

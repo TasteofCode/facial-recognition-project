@@ -125,7 +125,12 @@ def explore_lfw(data_root: Path, reports_dir: Path, seed: int = 42) -> dict:
 
 
 if __name__ == "__main__":
+    data_cfg_path = ROOT / "configs" / "data_config.json"
+    data_cfg = json.loads(data_cfg_path.read_text(encoding="utf-8")) if data_cfg_path.exists() else {}
+    rel_root = data_cfg.get("expected_archive_root", "lfw-deepfunneled/lfw-deepfunneled/").strip("/")
+    seed = int(data_cfg.get("random_seed", 42))
     explore_lfw(
-        data_root=ROOT / "data" / "raw" / "lfw-deepfunneled" / "lfw-deepfunneled",
+        data_root=ROOT / "data" / "raw" / rel_root,
         reports_dir=ROOT / "reports",
+        seed=seed,
     )

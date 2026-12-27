@@ -312,11 +312,19 @@ def select_identification_threshold(
     return best_thr, best_bal_acc
 
 
-def run_part_c(project_root: Path, seed: int = 42) -> dict:
+def run_part_c(project_root: Path, seed: int | None = None) -> dict:
+    data_cfg_path = project_root / "configs" / "data_config.json"
+    data_cfg = json.loads(data_cfg_path.read_text(encoding="utf-8")) if data_cfg_path.exists() else {}
+    seed = int(seed if seed is not None else data_cfg.get("random_seed", 42))
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
     config_path = project_root / "configs" / "model_config.json"
     recognizer = FaceRecognizer(config_path=config_path, project_root=project_root)
 
-    data_root = project_root / "data" / "raw" / "lfw-deepfunneled" / "lfw-deepfunneled"
+    rel_root = data_cfg.get("expected_archive_root", "lfw-deepfunneled/lfw-deepfunneled/").strip("/")
+    data_root = project_root / "data" / "raw" / rel_root
     val_manifest = project_root / "data" / "manifests" / "validation_identities.txt"
     test_manifest = project_root / "data" / "manifests" / "test_identities.txt"
 
