@@ -345,6 +345,16 @@ window.FaceApp = (function ($) {
 
     $("#popup-toast-close").on("click", hidePopup);
 
+    $("#startup-start-btn").on("click", function () {
+      $("#startup-modal").addClass("is-hidden");
+    });
+
+    $(document).on("keydown", function (e) {
+      if (e.key === "Escape" && !$("#startup-modal").hasClass("is-hidden")) {
+        $("#startup-modal").addClass("is-hidden");
+      }
+    });
+
     $("#overlay-toggle").on("change", function () {
       state.showBoxes = Boolean(this.checked);
       renderOverlays(state.activeMediaEl, state.faces, state.sourceWidth, state.sourceHeight);
