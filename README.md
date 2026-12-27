@@ -1,5 +1,7 @@
 # Facial Recognition System — Project Report
 
+**GitHub Repository:** https://github.com/TasteofCode/facial-recognition-project
+
 ## 1. Project Summary
 
 An end-to-end facial recognition system trained from scratch on the LFW DeepFunneled dataset using PyTorch, OpenCV, FastAPI, and an HTML/CSS/JS/jQuery web client. No pretrained face-recognition weights are used anywhere in the pipeline.
@@ -79,10 +81,21 @@ pip install -r requirements.txt
 ## 5. How to Test
 
 ### Part C — Standalone Evaluation & Threshold Calibration
-- **Agenda:** Load `artifacts/best_model.pt` in an independent script with zero training code, calibrate/freeze verification and open-set identification thresholds on validation identities, and evaluate once on unseen test identities.
-```powershell
-.\.venv\Scripts\python.exe scripts/test_saved_model.py
-```
+- **Agenda:** Evaluate saved weights in an independent script with zero training code, freeze verification and open-set identification thresholds on validation identities, and test once on unseen test identities.
+- **Run:**
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/test_saved_model.py
+  .\.venv\Scripts\python.exe -m pytest tests/test_evaluation.py -v
+  ```
+- **Terminal Output:**
+  ```text
+  === Part C Evaluation Complete ===
+  Frozen Threshold (Val): Verif=1.2645 (Val Acc=0.6880) | Ident=0.2731 (Val BalAcc=0.5833)
+  Test Verification:      Acc = 0.7030 | ROC AUC = 0.7495 | CM(TN=348, FP=152, FN=145, TP=355)
+  Test Identification:    Known Acc = 0.0467 | Unknown Rej = 0.1900 | Overall = 0.1040
+  ```
+  - Evaluation guard tests pass (`4 passed`).
+- **Outputs:** `reports/results/part_c_results.json` and `reports/figures/` (`part_c_roc_curve.png`, `part_c_distance_histograms.png`, `part_c_embedding_projection.png`, `part_c_verification_examples.png`, `part_c_identification_examples.png`).
 
 ### Automated Test Suite (Parts A–F)
 ```powershell
